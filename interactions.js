@@ -6,37 +6,34 @@ const cards=$$('.card'), nav=$('.nav'), chips=$$('.chip');
 const canMove=()=>!reduce.matches;
 function go(id){const el=document.getElementById(id);if(!el)return;const y=el.getBoundingClientRect().top+scrollY-nav.offsetHeight-24;window.scrollTo({top:Math.max(0,y),behavior:canMove()?'smooth':'auto'});}
 $$('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const target=document.getElementById(a.dataset.go);if(target?.classList.contains('off'))applyFilter('all',false);go(a.dataset.go);}));
-/* Retain the supplied illustration. Separate its arm into articulated SVG layers. */
+/* Keep the portrait continuous: a feathered displacement moves the hand without cut joints. */
 const me=$('#me');
 if(me){
-const ns='http://www.w3.org/2000/svg', rig=document.createElementNS(ns,'svg');
+const ns='http://www.w3.org/2000/svg',rig=document.createElementNS(ns,'svg');
 rig.setAttribute('viewBox','0 0 553 700');rig.classList.add('portrait-rig');rig.setAttribute('aria-hidden','true');
-const upper='M37 448 L87 445 L114 474 L160 498 L166 520 L145 548 L111 568 L70 580 L42 557 L22 523 L23 481 Z';
-const fore='M0 224 L17 218 L25 199 L44 199 L61 216 L70 207 L90 221 L106 246 L112 279 L101 326 L96 367 L101 421 L117 466 Q119 495 97 515 Q73 528 49 510 L36 477 L40 428 L41 378 L29 337 L12 294 L0 269 Z';
-rig.innerHTML='<defs><clipPath id="upper-clip"><path d="'+upper+'"/></clipPath><clipPath id="fore-clip"><path d="'+fore+'"/></clipPath><clipPath id="body-patch"><path d="M105 399 L211 408 L239 597 L101 602 Q128 521 105 399 Z"/></clipPath><clipPath id="elbow-clip"><circle cx="76" cy="484" r="30"/></clipPath><mask id="body-mask"><rect width="553" height="700" fill="white"/><path d="'+upper+'" fill="black"/><path d="'+fore+'" fill="black"/></mask></defs><image href="img/me-body.png" width="553" height="700" preserveAspectRatio="none" clip-path="url(#body-patch)"/><image href="img/me-wave.png" width="553" height="700" mask="url(#body-mask)"/><g class="rig-upper"><image href="img/me-wave.png" width="553" height="700" clip-path="url(#upper-clip)"/><g class="rig-fore"><image href="img/me-wave.png" width="553" height="700" clip-path="url(#fore-clip)"/></g><image href="img/me-wave.png" width="553" height="700" clip-path="url(#elbow-clip)"/></g>';
+const field='<svg xmlns="http://www.w3.org/2000/svg" width="553" height="700"><defs><radialGradient id="hand"><stop stop-color="rgb(255,128,128)"/><stop offset="1" stop-color="rgb(128,128,128)"/></radialGradient></defs><rect width="553" height="700" fill="rgb(128,128,128)"/><ellipse cx="42" cy="275" rx="100" ry="205" fill="url(#hand)"/></svg>';
+rig.innerHTML='<defs><filter id="portrait-wave" filterUnits="userSpaceOnUse" x="-30" y="-20" width="613" height="740" color-interpolation-filters="sRGB"><feImage x="0" y="0" width="553" height="700" href="data:image/svg+xml,'+encodeURIComponent(field)+'" result="hand-field"/><feDisplacementMap in="SourceGraphic" in2="hand-field" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs><image href="img/me-wave.png" width="553" height="700" filter="url(#portrait-wave)"/>';
 me.appendChild(rig);
-const upperG=$('.rig-upper',rig),foreG=$('.rig-fore',rig);
+const displacement=$('feDisplacementMap',rig);
 let waving=false,frame=0;
-const ease=t=>t*t*(3-2*t);
-function pose(u,f){upperG.setAttribute('transform','rotate('+u+' 153 493)');foreG.setAttribute('transform','rotate('+f+' 76 484)');}
 function wave(){
- if(waving||!canMove())return;waving=true;let t0;
+ if(waving||!canMove())return;
+ waving=true;let start;
+ displacement.setAttribute('scale','0');me.classList.add('animating');
  function step(now){
-  if(!t0)t0=now;const t=(now-t0)/1000;
-  let u=9,f=91;
-  if(t<.85){const p=ease(t/.85);u=9*(1-p);f=91*(1-p);}
-  else if(t<1.85){const p=(t-.85);u=0;f=Math.sin(p*Math.PI*4)*4.5*Math.sin(p*Math.PI);}
-  else {const p=ease(Math.min(1,(t-1.85)/.85));u=9*p;f=91*p;}
-  pose(u,f);
-  me.classList.add('animating');
-  me.classList.toggle('greeting',t>.7&&t<1.95);
-  if(t<2.7){frame=requestAnimationFrame(step);}else{me.classList.remove('animating','greeting');waving=false;}
+  if(start===undefined)start=now;
+  const t=(now-start)/1000,active=Math.max(0,Math.min(1,(t-.3)/1.8));
+  const amount=Math.sin(active*Math.PI)*Math.sin(active*Math.PI*4)*22;
+  displacement.setAttribute('scale',String(amount));
+  me.classList.toggle('greeting',t>.25&&t<2.1);
+  if(t<2.5&&canMove())frame=requestAnimationFrame(step);
+  else {displacement.setAttribute('scale','0');me.classList.remove('animating','greeting');waving=false;}
  }
- pose(9,91);frame=requestAnimationFrame(step);
+ frame=requestAnimationFrame(step);
 }
 me.addEventListener('click',wave);
 if(canMove()&&'IntersectionObserver'in window){const observer=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){observer.disconnect();setTimeout(wave,700);}},{threshold:.7});observer.observe(me);}
-reduce.addEventListener('change',()=>{if(reduce.matches){cancelAnimationFrame(frame);waving=false;me.classList.remove('animating','greeting');}});
+reduce.addEventListener('change',()=>{if(reduce.matches){cancelAnimationFrame(frame);displacement.setAttribute('scale','0');waving=false;me.classList.remove('animating','greeting');}});
 }
 /* Card reflections remain full keyboard-operable buttons, with immediate focus transfer. */
 /* Only the four opening figures count up, once, without changing their accessible values. */
