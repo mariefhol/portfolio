@@ -13,12 +13,12 @@ const ns='http://www.w3.org/2000/svg',rig=document.createElementNS(ns,'svg');
 rig.setAttribute('viewBox','0 0 553 700');rig.classList.add('portrait-display');rig.setAttribute('aria-hidden','true');
 rig.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;opacity:1;overflow:visible;pointer-events:none;transition:none';
 const field='<svg xmlns="http://www.w3.org/2000/svg" width="553" height="700"><defs><radialGradient id="hand"><stop stop-color="rgb(255,128,128)"/><stop offset="1" stop-color="rgb(128,128,128)"/></radialGradient></defs><rect width="553" height="700" fill="rgb(128,128,128)"/><ellipse cx="42" cy="275" rx="100" ry="205" fill="url(#hand)"/></svg>';
-rig.innerHTML='<defs><filter id="portrait-wave" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="-30" y="-20" width="613" height="740" color-interpolation-filters="sRGB"><feOffset in="SourceGraphic" dx="0" dy="0" x="-30" y="-20" width="613" height="740" result="padded-portrait"/><feImage x="0" y="0" width="553" height="700" href="data:image/svg+xml,'+encodeURIComponent(field)+'" result="hand-field"/><feFlood flood-color="rgb(128,128,128)" result="neutral-field"/><feComposite in="hand-field" in2="neutral-field" operator="over" result="padded-hand-field"/><feDisplacementMap in="padded-portrait" in2="padded-hand-field" x="-30" y="-20" width="613" height="740" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs><image href="img/me-cup.png" width="553" height="700"/>';
-const displacement=$('feDisplacementMap',rig),portrait=$('image',rig),still=$('.f1',me);
+rig.innerHTML='<defs><filter id="portrait-wave" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="-30" y="-20" width="613" height="740" color-interpolation-filters="sRGB"><feOffset in="SourceGraphic" dx="0" dy="0" x="-30" y="-20" width="613" height="740" result="padded-portrait"/><feImage x="0" y="0" width="553" height="700" href="data:image/svg+xml,'+encodeURIComponent(field)+'" result="hand-field"/><feFlood flood-color="rgb(128,128,128)" result="neutral-field"/><feComposite in="hand-field" in2="neutral-field" operator="over" result="padded-hand-field"/><feDisplacementMap in="padded-portrait" in2="padded-hand-field" x="-30" y="-20" width="613" height="740" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g class="portrait-canvas"><rect x="-30" y="-20" width="613" height="740" fill="transparent"/><image href="img/me-cup.png" width="553" height="700"/></g>';
+const displacement=$('feDisplacementMap',rig),portrait=$('image',rig),canvas=$('.portrait-canvas',rig),still=$('.f1',me);
 const warmWave=new Image();warmWave.src='img/me-wave.png';
 still.replaceWith(rig);
 function resetPortrait(){
- displacement.setAttribute('scale','0');portrait.removeAttribute('filter');
+ displacement.setAttribute('scale','0');canvas.removeAttribute('filter');
  portrait.setAttribute('href','img/me-cup.png');
  me.classList.remove('animating','greeting');
 }
@@ -27,12 +27,13 @@ let waving=false,frame=0;
 function wave(){
  if(waving||!canMove())return;
  waving=true;let start;
- portrait.setAttribute('href','img/me-wave.png');portrait.setAttribute('filter','url(#portrait-wave)');
+ portrait.setAttribute('href','img/me-wave.png');canvas.setAttribute('filter','url(#portrait-wave)');
  displacement.setAttribute('scale','0');me.classList.add('animating');
  function step(now){
   if(start===undefined)start=now;
   const t=(now-start)/1000,active=Math.max(0,Math.min(1,(t-.3)/1.8));
-  const amount=Math.sin(active*Math.PI)*Math.sin(active*Math.PI*4)*22;
+  // The fingertip touches the source bitmap's left edge. Keep its travel inward.
+  const amount=-Math.pow(Math.sin(active*Math.PI*2),2)*18;
   displacement.setAttribute('scale',String(amount));
   me.classList.toggle('greeting',t>.25&&t<2.1);
   if(t<2.5&&canMove())frame=requestAnimationFrame(step);
