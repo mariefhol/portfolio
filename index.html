@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marie Holsting Case Studies Interactive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Chewy&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a notebook. Paper page, plum ink, taped note cards and taped snapshots of real work. Each case opens with a cover in its own colours; cards sit in even pairs, and only real results get a big figure. Single light theme by choice, to match the CV. */
+:root{
+  color-scheme:light;
+  --paper:#F9F5EE; --note:#FFFDF8; --ink:#2E2424; --soft:#6E5F5C; --plum:#7A3B4A; --rule:#E4DBCB;
+  --salmon:#F0A08C; --sage:#A9BFA9; --mustard:#E3BE5C; --sand:#E7DDC6;
+  --bb:#226F54; --bb-cream:#FFF8EE; --bb-sun:#FFAF1F; --bb-leaf:#86C28E;
+  --nrp:#A4B6A6; --nrp-coral:#EB625F; --nrp-deep:#B8403C; --nrp-ink:#1D1A1A;
+  --sans:"DM Sans","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --hand:"Caveat","Bradley Hand","Segoe Print",cursive;
+  /* type scale: seven sizes */
+  --t-xs:12px; --t-s:14.5px; --t-b:17px; --t-m:21px; --t-fig:52px;
+  --t-h2:clamp(30px,4.2vw,44px); --t-h1:clamp(40px,6vw,70px);
+  --ui:var(--plum);
+}
+body[data-ch="bb"]{--ui:var(--bb)}
+body[data-ch="nr"]{--ui:var(--nrp-deep)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:var(--t-b);line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{text-wrap:balance}
+img,svg{max-width:100%}
+button{font:inherit;color:inherit}
+.caps{text-transform:uppercase;letter-spacing:.14em;font-size:var(--t-xs);font-weight:500}
+.num{font-variant-numeric:tabular-nums}
+.hand{font-family:var(--hand);color:var(--plum);font-size:26px;line-height:1.05;font-weight:500}
+:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+[id]{scroll-margin-top:84px}
+.note-shadow{box-shadow:0 1px 0 var(--rule),3px 4px 0 rgba(46,36,36,.05)}
+
+/* ---------- top and hero ---------- */
+.top{display:flex;justify-content:space-between;align-items:center;padding-top:22px;color:var(--plum)}
+.pencil{height:9px;width:230px;border-top:2px solid var(--mustard);border-bottom:1px solid var(--mustard);transform:rotate(-1.2deg)}
+.hero{display:grid;grid-template-columns:1fr auto;gap:10px 36px;align-items:end;padding:26px 0 0}
+.hero h1{font-weight:800;font-size:var(--t-h1);line-height:.98;color:var(--plum);text-transform:uppercase;letter-spacing:-.01em}
+.hero .sub{font-size:var(--t-m);line-height:1.4;color:var(--plum);margin-top:16px;max-width:36ch}
+.want{position:relative;margin-top:22px;background:var(--note);padding:16px 18px 14px;max-width:58ch}
+.want::before{content:"";position:absolute;top:-9px;left:20px;width:74px;height:18px;background:var(--salmon);transform:rotate(-2.5deg);opacity:.92}
+.want b{color:var(--plum)}
+.hero .name{margin-top:14px}
+.me{position:relative;display:block;width:min(290px,64vw);aspect-ratio:648/700;padding:0;border:0;background:none;cursor:pointer;margin:0 6px 0 46px;-webkit-tap-highlight-color:transparent}
+.me img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.me .f2{opacity:0}
+.me.waving .f1{opacity:0}
+.me.waving .f2{opacity:1}
+.me .hej{position:absolute;left:-40px;top:20%;transform:rotate(-10deg);font-size:34px;opacity:0}
+.me .swish{position:absolute;left:-22px;top:33%;width:34px;height:60px;opacity:0;overflow:visible}
+.me.waving .hej,.me.waving .swish{opacity:1}
+.sidenote{display:flex;align-items:flex-start;gap:8px;margin:14px 0 0 4px;transform:rotate(-2deg);width:max-content;max-width:100%}
+
+/* ---------- proof row ---------- */
+.proof{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+.pcard{position:relative;display:block;text-decoration:none;color:inherit;background:var(--note);padding:22px 18px 16px}
+.pcard::before{content:"";position:absolute;top:-9px;left:22px;width:74px;height:18px;background:var(--tape,var(--sand));transform:rotate(-2.5deg);opacity:.92}
+.pcard b{display:block;font-size:var(--t-fig);font-weight:800;line-height:1;color:var(--plum);letter-spacing:-.02em}
+.ab{font-size:.36em;font-weight:500;letter-spacing:0;margin-right:.3em;vertical-align:.5em}
+.pcard span.t{display:block;margin-top:8px;font-size:var(--t-s);line-height:1.38}
+.pcard i{display:flex;align-items:flex-start;gap:7px;margin-top:12px;font-style:normal;color:var(--soft)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--bb);flex:none;margin-top:4px}
+.dot.n{background:var(--nrp-coral)}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--rule);margin-top:30px}
+.nav .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;padding-top:10px;padding-bottom:10px}
+.nav .links{display:flex;gap:4px 14px;flex-wrap:wrap}
+.nav .chips{display:flex;gap:6px;flex-wrap:wrap}
+.nav .wrap::-webkit-scrollbar{display:none}
+.nav a{color:var(--ui);text-decoration:none;font-weight:700;font-size:var(--t-s);padding:4px 0;border-bottom:2px solid transparent;white-space:nowrap}
+.nav a.on{border-bottom-color:var(--ui)}
+.chip{font-size:13px;font-weight:500;border:1.5px solid var(--ui);color:var(--ui);background:transparent;border-radius:999px;padding:5px 10px;cursor:pointer;flex:none;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ui);color:var(--note)}
+.chip .ct{opacity:.75;font-variant-numeric:tabular-nums}
+.chip:active{transform:scale(.94)}
+.status{display:none;border-top:1px dashed var(--rule);font-size:var(--t-s);color:var(--soft)}
+.status .wrap{display:flex;gap:12px;align-items:center;padding-top:7px;padding-bottom:7px}
+.status button{border:0;background:none;color:var(--ui);font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+body.filtered .status{display:block}
+
+/* ---------- case cover ---------- */
+.case{margin-top:54px}
+.cover{display:grid;grid-template-columns:1.1fr .9fr}
+.cover .txt{padding:30px 32px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.cover h2{font-weight:800;font-size:var(--t-h2);line-height:1.02;text-transform:uppercase;letter-spacing:-.005em}
+.cover p{max-width:46ch}
+.cover dl{display:flex;flex-wrap:wrap;gap:6px 26px;margin:6px 0 0}
+.cover dt{font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.14em;opacity:.85}
+.cover dd{margin:0;font-weight:700}
+.cover .side{display:flex;align-items:center;justify-content:center;gap:22px;padding:26px 24px}
+.bb .txt{background:var(--bb);color:var(--bb-cream)}
+.bb .side{background:var(--bb-cream);border:2px solid var(--bb);border-left:0}
+.bb .side .logo{width:44%;max-width:210px}
+.bb .side .snap{width:40%;max-width:190px}
+.nr .txt{background:var(--nrp);color:var(--nrp-ink)}
+.nr .side{background:#fff;border:2px solid var(--nrp);border-left:0;flex-direction:column;gap:16px}
+.nr .side .logo{width:46%;max-width:200px}
+.nr .side .snap{width:88%;max-width:400px}
+
+/* ---------- taped snapshots ---------- */
+.snap{position:relative;display:block}
+.snap .zoom{display:block;width:100%;padding:8px 8px 0;border:0;background:#fff;cursor:zoom-in;box-shadow:0 1px 0 var(--rule),3px 4px 0 rgba(46,36,36,.08)}
+.snap .zoom > img,.snap .zoom > svg{display:block;width:100%;height:auto}
+.snap::before{content:"";position:absolute;z-index:1;top:-9px;left:50%;margin-left:-37px;width:74px;height:18px;background:var(--tape,var(--sand));transform:rotate(-3deg);opacity:.92}
+.snap .zoom{position:relative}
+.snap .zoom::after{content:"\2922";position:absolute;right:12px;bottom:6px;width:26px;height:26px;border-radius:50%;background:rgba(255,253,248,.92);color:var(--ink);font-size:15px;line-height:26px;text-align:center;box-shadow:0 0 0 1px var(--rule)}
+.snap figcaption{background:#fff;padding:7px 9px 9px;font-size:13px;line-height:1.35;color:var(--soft);box-shadow:0 1px 0 var(--rule),3px 4px 0 rgba(46,36,36,.08)}
+.browser{display:flex;gap:5px;padding:0 0 7px 2px}
+.browser i{width:8px;height:8px;border-radius:50%;background:var(--rule)}
+
+/* ---------- cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;margin-top:30px;perspective:1800px}
+.card{position:relative;background:var(--note);padding:26px 24px 22px;display:flex;flex-direction:column;gap:10px;transform-style:preserve-3d}
+.card.w12{grid-column:1/-1}
+.card.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 30px;align-items:start}
+.card.solo{grid-column:1/-1}
+.card.split .body{display:flex;flex-direction:column;gap:10px}
+.card::before{content:"";position:absolute;top:-9px;left:26px;width:82px;height:18px;background:var(--tape);transform:rotate(-2deg);opacity:.92}
+.card.off{display:none}
+.card .caps{color:var(--soft);padding-right:44px}
+.card.hint .caps{padding-right:150px}
+.card.split > .snap{margin-top:16px}
+.card.split > .planb{align-self:center}
+.card .fig{font-size:var(--t-fig);font-weight:800;line-height:1;letter-spacing:-.02em;color:var(--c)}
+.card .fig small{display:block;font-size:var(--t-s);font-weight:500;letter-spacing:0;line-height:1.38;color:var(--ink);margin-top:7px}
+.card h3{font-size:var(--t-m);font-weight:700;line-height:1.22;margin-top:4px}
+.card p{max-width:62ch}
+.card .full{font-size:var(--t-s);color:var(--soft);line-height:1.4}
+.bbc{--c:var(--bb);--back:var(--bb-cream);--backink:var(--bb)}
+.nrc{--c:var(--nrp-coral);--back:#F2F5F1;--backink:var(--nrp-ink)}
+.nrc .ab{color:var(--nrp-deep)}
+.card.flipped{transform:rotateY(180deg)}
+.flipbtn{position:absolute;right:6px;top:2px;min-width:44px;min-height:44px;font-family:var(--hand);font-size:22px;line-height:1;color:var(--backink);background:none;border:0;padding:6px 10px;cursor:pointer;transform:rotate(-3deg)}
+.nrc .flipbtn{color:var(--nrp-deep)}
+.back{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;padding:26px 30px;border:0;text-align:left;cursor:pointer;background:var(--back);color:var(--backink);box-shadow:inset 0 0 0 2px var(--c)}
+.nrc .back{box-shadow:inset 0 0 0 2px var(--nrp)}
+.back .caps{color:inherit;opacity:.8;padding:0}
+.back .lesson{font-family:var(--hand);font-size:clamp(26px,3vw,32px);line-height:1.12;max-width:30ch}
+.back .again{font-family:var(--hand);font-size:22px;opacity:.9}
+.back::before{content:"";position:absolute;top:-9px;left:26px;width:82px;height:18px;background:var(--tape);transform:rotate(-2deg);opacity:.92}
+.card.flipped::before{opacity:0}
+.card.w12 .back,.card.solo .back{align-items:center;text-align:center}
+.card:not(.flipped) .back{visibility:hidden}
+.card.flipped > :not(.back){visibility:hidden}
+
+/* bars: lengths are true to each other, with the value written after the bar */
+.bars{display:grid;gap:6px;margin-top:4px;font-size:var(--t-s)}
+.bars h4{margin:6px 0 0;font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.14em;font-weight:500;color:var(--soft)}
+.bar{display:grid;grid-template-columns:82px 1fr;gap:10px;align-items:center}
+.bar .row{display:flex;align-items:center;gap:9px}
+.bar .fill{display:block;height:16px;width:calc(var(--v)*.58%);min-width:5px;background:var(--bb)}
+.bar .fill.was{background:var(--bb-leaf)}
+.bar b{font-weight:700;white-space:nowrap}
+
+/* adoption steps */
+.flow{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;counter-reset:s}
+.flow li{position:relative;counter-increment:s;border-top:3px solid var(--nrp);padding-top:8px;font-size:var(--t-s);font-weight:500;line-height:1.3}
+.flow li::before{content:"0" counter(s);display:block;color:var(--nrp-deep);font-weight:800;font-size:13px;letter-spacing:.08em}
+.flow li.vis{border-top-color:var(--nrp-coral)}
+.flow li.cur::after{content:"";position:absolute;right:2px;top:7px;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23EB625F'%3E%3Cellipse cx='10' cy='13' rx='5' ry='4'/%3E%3Ccircle cx='4' cy='8' r='2'/%3E%3Ccircle cx='8' cy='4.5' r='2'/%3E%3Ccircle cx='12.5' cy='4.5' r='2'/%3E%3Ccircle cx='16.5' cy='8' r='2'/%3E%3C/svg%3E") no-repeat center/contain}
+
+/* plan B */
+.planb{display:flex;align-items:center;gap:18px;justify-content:center}
+.planb img{width:min(190px,46%);height:auto;flex:none}
+.planb .hand{max-width:12ch;transform:rotate(-3deg)}
+
+/* recognition */
+.recog{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:30px;align-items:center;margin-top:34px}
+.recog ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.recog li{border-top:3px solid var(--bb-sun);padding-top:10px;font-size:var(--t-s);line-height:1.38}
+.recog li b{display:block;color:var(--bb);font-size:var(--t-b)}
+
+/* how I work, education, footer */
+.sec{margin-top:64px}
+.sec > h2{font-weight:800;font-size:var(--t-h2);line-height:1;text-transform:uppercase;color:var(--plum)}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;margin-top:30px}
+.way{position:relative;background:var(--note);padding:24px 24px 20px}
+.way::before{content:"";position:absolute;top:-9px;left:26px;width:82px;height:18px;background:var(--tape);transform:rotate(-2deg);opacity:.92}
+.way .n{font-weight:800;color:var(--plum);font-size:var(--t-s);letter-spacing:.1em}
+.way h3{font-size:var(--t-m);font-weight:700;line-height:1.22;margin-top:4px}
+.way p{margin-top:6px;max-width:52ch}
+.edu{background:var(--note);padding:22px 24px;margin-top:26px;display:grid;gap:8px}
+.foot{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;letter-spacing:.08em;margin:60px 0 0;border-top:1px solid var(--rule);padding:16px 0 8px;color:var(--plum)}
+.fine{font-size:13px;color:var(--soft);margin:0 0 30px}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:50;background:rgba(46,36,36,.72);display:none;align-items:center;justify-content:center;padding:20px}
+.lb.open{display:flex}
+.lb .frame{background:#fff;padding:12px;width:min(1040px,100%);max-height:100%;overflow:auto}
+.lb .frame > svg,.lb .frame > img{display:block;width:100%;height:auto}
+.lb .frame p{font-size:var(--t-s);color:var(--soft);padding-top:8px}
+.lb .close{position:absolute;top:14px;right:16px;border:0;background:var(--note);border-radius:999px;width:40px;height:40px;font-size:22px;line-height:1;cursor:pointer}
+
+@media (max-width:880px){
+  .hero{grid-template-columns:1fr}
+  .me{margin:2px auto 0;width:min(132px,36vw);order:-1;justify-self:center}
+  .me .hej{left:-34px;font-size:26px}
+  .hero{padding-top:14px}
+  .proof{grid-template-columns:repeat(2,1fr)}
+  .cover{grid-template-columns:1fr}
+  .bb .side,.nr .side{border-left:2px solid;border-top:0}
+  .bb .side{border-color:var(--bb)}.nr .side{border-color:var(--nrp)}
+  .grid,.ways{grid-template-columns:minmax(0,1fr)}
+  .card.split{grid-template-columns:minmax(0,1fr)}
+  .recog{grid-template-columns:minmax(0,1fr)}
+  .nav{position:sticky}
+  .nav > .wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent);padding-right:44px}
+  .nav .links,.nav .chips{flex-wrap:nowrap}
+  .nav .chips{order:-1}
+  .me .swish{top:38%}
+  .sidenote{display:none}
+}
+@media (max-width:440px){
+  :root{--t-fig:44px}
+  .pcard{padding:20px 14px 14px}
+  .pencil{width:140px}
+  .flow{grid-template-columns:repeat(2,1fr)}
+  .recog ul{grid-template-columns:minmax(0,1fr)}
+  .planb{flex-direction:column}
+}
+@media (prefers-reduced-motion:no-preference){
+  .nav a,.chip{transition:color .5s,border-color .5s,background-color .3s,transform .12s}
+  .card{transition:transform .65s cubic-bezier(.3,.7,.2,1),opacity .45s}
+  .card > :not(.flipbtn){transition:visibility 0s .3s}
+  .flipbtn{transition:transform .2s,visibility 0s .3s}
+  .flipbtn:hover{transform:rotate(4deg) scale(1.08)}
+  .card.pre{opacity:0;transform:translateY(22px)}
+  .card.pop{animation:pop .45s cubic-bezier(.2,.7,.2,1)}
+  .bar .fill{transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+  .bars.pre .fill{width:0}
+  .cover .txt{transition:clip-path .9s cubic-bezier(.2,.7,.2,1)}
+  .cover .side > *{transition:opacity .7s .35s,transform .7s .35s cubic-bezier(.2,.7,.2,1)}
+  .cover.pre .txt{clip-path:inset(0 100% 0 0)}
+  .cover.pre .side > *{opacity:0;transform:scale(.93)}
+  .cover:not(.pre) .txt{clip-path:inset(0 0 0 0)}
+  .pcard,.snap .zoom{transition:transform .2s}
+  .pcard:hover{transform:translateY(-4px) rotate(-.6deg)}
+  .snap .zoom:hover{transform:rotate(-1deg) scale(1.02)}
+  .flow li{transition:border-color .3s}
+  .me.waving .swish{animation:swish .28s steps(2) infinite}
+  .me.waving .hej{animation:hej .35s cubic-bezier(.2,.9,.3,1.4)}
+  @keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes swish{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+  @keyframes hej{from{transform:rotate(-10deg) scale(.4)}to{transform:rotate(-10deg) scale(1)}}
+}
+</style>
+<link rel="stylesheet" href="refinements.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#F9F5EE">
+<meta property="og:title" content="Marie Holsting | The work behind the CV">
+<meta property="og:image" content="img/cv-portrait.png">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="sk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/></filter>
+  <filter id="cr" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="6" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.5 0.95" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0.08  0 0 0 0 0.07  0 0 0 0 0.04  0 0 0 1.7 -0.78" result="gm"/><feComposite in="gm" in2="d" operator="in" result="tex"/><feMerge><feMergeNode in="d"/><feMergeNode in="tex"/></feMerge></filter>
+</defs></svg>
+
+<div class="wrap">
+  <div class="top"><div class="pencil" aria-hidden="true"></div><span class="caps">Case studies</span></div>
+
+  <header class="hero">
+    <div>
+      <h1>The work behind the CV.</h1>
+      <p class="sub">Five years as a founder: an NGO I started and ran, and a startup I co-founded. What I did, what came of it and what I took from it.</p>
+      <p class="want note-shadow"><b>What I'm looking for:</b> <span id="wantText">a role in partnerships, commercial or product in a bigger team.</span> Copenhagen, and I can start right away.</p>
+      <p class="hand name">Marie Frøkjær Holsting</p>
+      <p class="sidenote hand" aria-hidden="true">the longer version, with numbers
+        <svg width="34" height="44" viewBox="0 0 40 52" fill="none" stroke="#7A3B4A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4c16 4 22 20 16 42"/><path d="M11 34l10 13 11-13"/></svg>
+      </p>
+    </div>
+    <button class="me" id="me" type="button" aria-label="Drawing of Marie. Click for a wave.">
+      <img class="f1" src="img/me-cup.png" alt="Drawing of Marie holding a coffee cup" width="553" height="700">
+      
+      <span class="hej hand" aria-hidden="true">hej!</span>
+      <svg class="swish" viewBox="0 0 34 60" fill="none" stroke="#7A3B4A" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M22 6c-7 6-10 13-10 20"/><path d="M12 14c-5 5-7 10-7 16"/><path d="M26 38c-4 4-6 8-6 13"/></svg>
+    </button>
+  </header>
+
+  <section class="proof" aria-label="Four results">
+    <a class="pcard note-shadow" href="#c-demand" data-go="c-demand" style="--tape:var(--bb-leaf)"><b class="num">121</b><span class="t">paid pre-orders before a single bag was produced</span><i class="caps"><span class="dot"></span>Be Buggy</i></a>
+    <a class="pcard note-shadow" href="#c-nego" data-go="c-nego" style="--tape:var(--bb-sun)"><b class="num">90%</b><span class="t">lower minimum order from our packaging supplier</span><i class="caps"><span class="dot"></span>Be Buggy</i></a>
+    <a class="pcard note-shadow" href="#c-sponsors" data-go="c-sponsors" style="--tape:var(--nrp-coral)"><b class="num"><span class="ab">about</span>25</b><span class="t">sponsors brought in, and more than half came back</span><i class="caps"><span class="dot n"></span>Nordic Rescue Project</i></a>
+    <a class="pcard note-shadow" href="#c-email" data-go="c-email" style="--tape:var(--nrp)"><b class="num">42%</b><span class="t">fewer questions from applicants after I rebuilt the adoption emails</span><i class="caps"><span class="dot n"></span>Nordic Rescue Project</i></a>
+  </section>
+</div>
+
+<nav class="nav" aria-label="Sections and filter">
+  <div class="wrap">
+    <div class="links"><a href="#be-buggy" data-go="be-buggy" data-sec="bb">01 Be Buggy</a><a href="#nordic-rescue-project" data-go="nordic-rescue-project" data-sec="nr">02 Nordic Rescue Project</a><a href="#how-i-work" data-go="how-i-work" data-sec="hw">03 How I work</a></div>
+    <div class="chips">
+      <button class="chip" type="button" data-f="all" aria-pressed="true">Everything</button>
+      <button class="chip" type="button" data-f="c" aria-pressed="false">Commercial</button>
+      <button class="chip" type="button" data-f="p" aria-pressed="false">Partnerships</button>
+      <button class="chip" type="button" data-f="a" aria-pressed="false">Product and AI</button>
+      <button class="chip" type="button" data-f="o" aria-pressed="false">Operations</button>
+      <button class="chip" type="button" data-f="e" aria-pressed="false">CRM and e-commerce</button>
+    </div>
+  </div>
+  <div class="status" aria-live="polite"><div class="wrap"><span id="statusText"></span><button type="button" id="showAll">Show all</button></div></div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ================= BE BUGGY ================= -->
+  <section class="case" id="be-buggy">
+    <div class="cover bb">
+      <div class="txt">
+        <span class="caps">Case 01 / 02</span>
+        <h2>From an idea in Asia to 121 paid pre-orders</h2>
+        <p>The idea began on a trip around Asia in 2019. It became Be Buggy: premium dog food with insect protein, sold direct to dog owners by subscription.</p>
+        <dl><div><dt>My role</dt><dd>Co-founder, Product and Commercial Lead</dd></div><div><dt>When</dt><dd>April 2023 to June 2026</dd></div><div><dt>Stage</dt><dd>Before commercial launch</dd></div></dl>
+      </div>
+      <div class="side">
+        <img class="logo" src="img/bb.png" alt="Be Buggy Pet Food logo">
+        <figure class="snap" style="--tape:var(--bb-sun)">
+          <button class="zoom" type="button" aria-label="Enlarge: Be Buggy packaging design" data-gallery="bb"><img src="img/packaging.png" alt="Packaging design for the Be Buggy bag: a green pouch with a brown cartoon dog, labelled dog superfood, adult, 3.5 kg" width="1312" height="1199"></button>
+          <figcaption>Packaging design.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="grid">
+      <article class="card note-shadow bbc" id="c-demand" data-l="c a e" style="--tape:var(--bb-leaf)" data-lesson="A paid pre-order tells you more than a hundred compliments.">
+        <span class="caps">Validation · Pricing</span>
+        <div class="fig num">121<small>paid pre-orders before anything was produced</small></div>
+        <h3>Demand tested first</h3>
+        <p>We put our own label on an existing product and interviewed dog owners in parks and at agility training. Then I ran a test webshop at two subscription prices. Raising the price by DKK 55 hardly changed how many started a checkout. The 121 paid pre-orders were separate from this test. I tracked them in Salesforce and used them to plan production.</p>
+        <div class="bars" role="img" aria-label="Visitors who started a checkout: 18 percent at 274 kroner, 17 percent at 329 kroner">
+          <h4>Test webshop</h4>
+          <div class="bar"><span>DKK 274</span><div class="row"><i class="fill" style="--v:100"></i><b class="num">18% started checkout</b></div></div>
+          <div class="bar"><span>DKK 329</span><div class="row"><i class="fill" style="--v:94.4"></i><b class="num">17% started checkout</b></div></div>
+        </div>
+      </article>
+
+      <article class="card note-shadow bbc" id="c-nego" data-l="c o p" style="--tape:var(--bb-sun)" data-lesson="The price gets the attention. The minimum order is what ties up your cash.">
+        <span class="caps">Negotiation</span>
+        <div class="fig num">90%<small>lower minimum order, and 37% off the price</small></div>
+        <h3>The term that mattered most</h3>
+        <p>I went through more than 50 packaging suppliers, and my co-founder and I negotiated in person with the one we chose, in the UK. The price mattered, but the minimum order mattered more: 1,000 bags instead of 10,000 meant far less cash tied up in stock.</p>
+        <div class="bars" role="img" aria-label="Minimum order from 10,000 bags to 1,000 bags. Price per bag from 10.20 to 6.40 kroner.">
+          <h4>Minimum order</h4>
+          <div class="bar"><span>First quote</span><div class="row"><i class="fill was" style="--v:100"></i><b class="num">10,000 bags</b></div></div>
+          <div class="bar"><span>Agreed</span><div class="row"><i class="fill" style="--v:10"></i><b class="num">1,000 bags</b></div></div>
+          <h4>Price per bag</h4>
+          <div class="bar"><span>First quote</span><div class="row"><i class="fill was" style="--v:100"></i><b class="num">DKK 10.20</b></div></div>
+          <div class="bar"><span>Agreed</span><div class="row"><i class="fill" style="--v:62.7"></i><b class="num">DKK 6.40</b></div></div>
+        </div>
+        <p>On my own I also negotiated exclusive rights to our recipe and a 5% lower price with our kibble producer.</p>
+      </article>
+
+      <article class="card note-shadow bbc" id="c-investor" data-l="c p" style="--tape:var(--bb-sun)" data-lesson="You can say no to an investor and keep him on side if you've done the homework and made room for his idea.">
+        <span class="caps">Strategy · Investors</span>
+        <h3>Disagreeing with an investor, with data</h3>
+        <p>An investor wanted us to sell through vets. I came back with the numbers: a market report showed that under 5% of dog owners buy kibble at the vet, the commission would hurt our margins, and the dog owners we were aiming for bought online. I argued for staying focused and added his idea to our contingency plan. He agreed, and he later invested.</p>
+      </article>
+
+      <article class="card note-shadow bbc" id="c-ai" data-l="a c e" style="--tape:var(--bb-leaf)" data-lesson="AI is most useful to me when I ask it to disagree.">
+        <span class="caps">AI · Marketing</span>
+        <div class="fig num">+21%<small>higher engagement rate on our Meta posts, after an AI analysis questioned who our audience was</small></div>
+        <h3>An AI analysis built to disagree with us</h3>
+        <p>I set up an automated weekly analysis of our website, social media and campaign data. Its job was to poke holes in our assumptions. When it questioned who we thought our audience was, we changed our targeting. I also built an AI-assisted SEO workflow that our student workers could run. It raised traffic by 27%. Only anonymised data went in.</p>
+      </article>
+
+      <article class="card note-shadow bbc w12 split" id="c-product" data-l="a e" style="--tape:var(--bb-leaf)" data-lesson="The clearer my spec, the fewer surprises at sprint review.">
+        <div class="body">
+          <span class="caps">Product</span>
+          <h3>Product owner in practice</h3>
+          <p>I owned the roadmap and wrote the requirements and user stories. We kept a prioritised backlog in Aha! and worked in two-week sprints with our developer. I planned and reviewed each sprint and tested every new version before it went live.</p>
+          <p>For our feeding quiz I wrote the full specification: a dog's age, weight, breed and activity level go in, and a daily amount and a subscription come out.</p>
+        </div>
+        <figure class="snap" style="--tape:var(--bb-sun)">
+          <div class="quiz-media"><button class="zoom quiz-screens" type="button" aria-label="Enlarge: the two feeding quiz screens"><svg viewBox="0 0 1000 858" role="img" aria-label="Drawing of two phone screens from the Be Buggy feeding quiz, a question asking how old the dog Oswald is and a result screen showing a daily amount of 388 grams, a subscription delivered every 4 weeks and a button to order a free sample. Next to them, a flow chart of the twelve quiz steps from name to order." font-family="Chewy, 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif">
+              <rect width="1372" height="858" fill="#fff"/>
+              <image href="img/quiz.jpg" x="0" y="0" width="1000" height="858"/>
+              <g filter="url(#cr)"><rect x="576" y="528" width="362" height="122" rx="14" fill="#C1D99F"/></g>
+              <text x="757" y="600" text-anchor="middle" font-size="30" fill="#17402F">Delivered every 4 weeks</text>
+              <text x="757" y="717" text-anchor="middle" font-size="34" fill="#FFF6E6" textLength="300" lengthAdjust="spacingAndGlyphs">ORDER A FREE SAMPLE</text>
+              <g filter="url(#cr)" stroke="#3A2A1F" stroke-linejoin="round" stroke-linecap="round">
+                <rect x="1026" y="16" width="330" height="826" rx="58" fill="#F3E3C7" stroke-width="7"/>
+                <rect x="1039" y="29" width="304" height="800" rx="46" fill="#1F6B50" stroke-width="4"/>
+                <g stroke-width="3.5"><rect x="1075" y="122" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="179" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="236" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="293" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="350" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="407" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="464" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="521" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="578" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="635" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="692" width="230" height="42" rx="21" fill="#FFF3DD"/><rect x="1075" y="749" width="230" height="42" rx="21" fill="#F9A91E"/></g>
+                <path d="M1182 167l8 8l8-8M1182 224l8 8l8-8M1182 281l8 8l8-8M1182 338l8 8l8-8M1182 395l8 8l8-8M1182 452l8 8l8-8M1182 509l8 8l8-8M1182 566l8 8l8-8M1182 623l8 8l8-8M1182 680l8 8l8-8M1182 737l8 8l8-8" fill="none" stroke="#FFF3DD" stroke-width="4"/>
+              </g>
+              <text x="1190" y="92" text-anchor="middle" font-size="40" fill="#FFF3DD">The <tspan fill="#F9A91E">flow</tspan></text>
+              <g text-anchor="middle" font-size="24" fill="#17402F"><text x="1190" y="151">Name</text><text x="1190" y="208">Sex</text><text x="1190" y="265">Age*</text><text x="1190" y="322">Neutered</text><text x="1190" y="379">Breed</text><text x="1190" y="436">Weight</text><text x="1190" y="493">Activity</text><text x="1190" y="550">Body condition</text><text x="1190" y="607">Owner</text><text x="1190" y="664">Photo</text><text x="1190" y="721">Result</text><text x="1190" y="778">Order</text></g>
+              <text x="1190" y="817" text-anchor="middle" font-size="18" fill="#FFF3DD">*Adult food only at launch</text>
+            </svg></button><button class="zoom quiz-flow" type="button" aria-label="Enlarge: the feeding quiz flow diagram"><svg viewBox="1018 0 354 858" role="img" aria-label="Drawing of two phone screens from the Be Buggy feeding quiz, a question asking how old the dog Oswald is and a result screen showing a daily amount of 388 grams, a subscription delivered every 4 weeks and a button to order a free sample. Next to them, a flow chart of the twelve quiz steps from name to order." font-family="Chewy, 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif">
+              <rect width="1372" height="858" fill="#fff"/>
+              <image href="img/quiz.jpg" x="0" y="0" width="1000" height="858"/>
+              <g filter="url(#cr)"><rect x="576" y="528" width="362" height="122" rx="14" fill="#C1D99F"/></g>
+              <text x="757" y="600" text-anchor="middle" font-size="30" fill="#17402F">Delivered every 4 weeks</text>
+              <text x="757" y="717" text-anchor="middle" font-size="34" fill="#FFF6E6" textLength="300" lengthAdjust="spacingAndGlyphs">ORDER A FREE SAMPLE</text>
+              <g filter="url(#cr)" stroke="#3A2A1F" stroke-linejoin="round" stroke-linecap="round">
+                <rect x="1026" y="16" width="330" height="826" rx="58" fill="#F3E3C7" stroke-width="7"/>
+                <rect x="1039" y="29" width="304" height="800" rx="46" fill="#1F6B50" stroke-width="4"/>
+                <g stroke-width="3.5"><rect x="1075" y="122" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="179" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="236" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="293" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="350" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="407" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="464" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="521" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="578" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="635" width="230" height="42" rx="21" fill="#9CCB8B"/><rect x="1075" y="692" width="230" height="42" rx="21" fill="#FFF3DD"/><rect x="1075" y="749" width="230" height="42" rx="21" fill="#F9A91E"/></g>
+                <path d="M1182 167l8 8l8-8M1182 224l8 8l8-8M1182 281l8 8l8-8M1182 338l8 8l8-8M1182 395l8 8l8-8M1182 452l8 8l8-8M1182 509l8 8l8-8M1182 566l8 8l8-8M1182 623l8 8l8-8M1182 680l8 8l8-8M1182 737l8 8l8-8" fill="none" stroke="#FFF3DD" stroke-width="4"/>
+              </g>
+              <text x="1190" y="92" text-anchor="middle" font-size="40" fill="#FFF3DD">The <tspan fill="#F9A91E">flow</tspan></text>
+              <g text-anchor="middle" font-size="24" fill="#17402F"><text x="1190" y="151">Name</text><text x="1190" y="208">Sex</text><text x="1190" y="265">Age*</text><text x="1190" y="322">Neutered</text><text x="1190" y="379">Breed</text><text x="1190" y="436">Weight</text><text x="1190" y="493">Activity</text><text x="1190" y="550">Body condition</text><text x="1190" y="607">Owner</text><text x="1190" y="664">Photo</text><text x="1190" y="721">Result</text><text x="1190" y="778">Order</text></g>
+              <text x="1190" y="817" text-anchor="middle" font-size="18" fill="#FFF3DD">*Adult food only at launch</text>
+            </svg></button></div>
+          <figcaption>Drawn from my quiz specification. Screens translated from Danish.</figcaption>
+        </figure>
+      </article>
+
+      <article class="card note-shadow bbc" id="c-brand" data-l="c e" style="--tape:var(--bb-sun)" data-lesson="We stopped arguing about taste once we had clicks to look at.">
+        <span class="caps">Brand</span>
+        <div class="fig num">87%<small>of clicks chose our design over a competitor-style one</small></div>
+        <h3>A brand chosen by clicks, not taste</h3>
+        <p>Before we settled the brand, I set up and ran several click tests through Meta Ads. Against a design in our competitors' style, 87% of clicks went to ours, and a test against our own earlier design backed the rebrand to Be Buggy.</p>
+      </article>
+
+      <article class="card note-shadow bbc" id="c-thesis" data-l="c" style="--tape:var(--bb-leaf)" data-lesson="Strategy in a startup is rarely one big decision. It is many small ones that lean on each other.">
+        <span class="caps">MSc thesis · DTU</span>
+        <h3>My thesis: eight go-to-market decisions, examined</h3>
+        <p class="full">Go-to-market decision-making under uncertainty in early-stage D2C startups: an exploratory case study of Be Buggy</p>
+        <p>Written with my co-founder over six months (35 ECTS credits). Grade 10 on the Danish scale, where 12 is the top. It follows eight go-to-market decisions, from first customer segment to pricing and channels, and sets out the alternatives we weighed for each and the evidence we had at the time.</p>
+      </article>
+
+      <article class="card note-shadow bbc w12 split" id="c-planb" data-l="o c" style="--tape:var(--bb-leaf)" data-lesson="The bankruptcy was bad news, not a crisis, because the backup was already on our list.">
+        <div class="body">
+          <span class="caps">Risk · Supply</span>
+          <h3>The plan B was already there</h3>
+          <p>We made a risk analysis early on, and a backup supplier was part of it. When our insect-protein supplier went bankrupt in autumn 2025, we resumed talks with a producer in the Netherlands and made a deal.</p>
+        </div>
+        <div class="planb" aria-hidden="true">
+          <img src="img/planb.png" alt="" width="420" height="446">
+          <p class="hand">I always pack a plan B. This time we needed it.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="recog recog-layout">
+      <figure class="photo recog-main recognition-photo">
+        <button class="zoom" type="button" data-gallery="recognition" aria-label="Enlarge: Be Buggy winning at the X-Tech+ final"><img src="img/award.png" alt="Be Buggy with members of the investor team at the X-Tech+ final, with the winning award displayed on screen" width="1360" height="989"></button>
+        <figcaption>Be Buggy at the X-Tech+ final, DTU, 2025.</figcaption>
+      </figure>
+      <div class="recog-side"><div><p class="caps" style="color:var(--soft);margin-bottom:12px">Recognition</p><ul aria-label="Recognition">
+        <li><b>DTU X-Tech Advancement Award</b>Won by Be Buggy in 2025</li>
+        <li><b>Investor-backed</b>External funding before launch</li>
+        <li><b>EarthBound grant</b>DKK 80,000, on an application I wrote</li>
+        <li><b>Weekendavisen</b>Feature in October 2024, after I pitched the story</li>
+      </ul></div>
+        <figure class="photo recognition-photo">
+          <button class="zoom" type="button" data-gallery="recognition" aria-label="Enlarge: my pitch at the X-Tech+ final"><img src="img/pitch-photo.jpg" alt="Marie pitching with her co-founder at the X-Tech+ final, with Be Buggy slides on the screens and an audience in front of the stage" width="1600" height="900"></button>
+          <figcaption>My pitch at the X-Tech+ final, DTU, 2025.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= NORDIC RESCUE PROJECT ================= -->
+  <section class="case" id="nordic-rescue-project">
+    <div class="cover nr">
+      <div class="txt">
+        <span class="caps">Case 02 / 02</span>
+        <h2>From Italian shelters to Danish sofas</h2>
+        <p>Nordic Rescue Project found Danish homes for rescue dogs from Italian shelters. I founded it, ran it, spent six months in Italy with the shelters, and handed it over to a new team.</p>
+        <dl><div><dt>My role</dt><dd>Founder and Managing Director</dd></div><div><dt>When</dt><dd>September 2021 to April 2023</dd></div><div><dt>Team</dt><dd>5 on the team, about 15 volunteers</dd></div></dl>
+      </div>
+      <div class="side">
+        <img class="logo" src="img/nrp.png" alt="Nordic Rescue Project logo">
+        <figure class="snap" style="--tape:var(--nrp-coral)">
+          <button class="zoom" type="button" aria-label="Enlarge: the Nordic Rescue Project website"><span class="browser" aria-hidden="true"><i></i><i></i><i></i></span><img src="img/nrp-site.jpg" alt="The Nordic Rescue Project website: a sage green header and the line Rescue is my favorite breed" width="900" height="475"></button>
+          <figcaption>The website I built for Nordic Rescue Project.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="grid">
+      <article class="card note-shadow nrc" id="c-sponsors" data-l="p c" style="--tape:var(--nrp-coral)" data-lesson="Renewals are decided by what happens after the first yes.">
+        <span class="caps">Partnerships</span>
+        <div class="fig num"><span class="ab">about</span>25<small>sponsors, and more than half came back</small></div>
+        <h3>Sponsors who came back</h3>
+        <p>I researched who fitted our audience and mission, cold-called them, and wrote each one an offer of their own. The next time round I went to returning sponsors first, and said no when the fit or the demands were wrong.</p>
+      </article>
+
+      <article class="card note-shadow nrc" id="c-partner" data-l="p" style="--tape:var(--nrp)" data-lesson="A partner list is only worth something if you are willing to keep people off it.">
+        <span class="caps">Values · Partnerships</span>
+        <h3>Turning down a partner</h3>
+        <p>A dog-training business wanted to be a recommended partner. Their dominance-based training went against our animal welfare values. I said no to that role, explained why, and offered a narrower collaboration. They declined, and I accepted losing it. Our recommendations had to match our values.</p>
+      </article>
+
+      <article class="card note-shadow nrc w12 split" id="c-email" data-l="a o e" style="--tape:var(--nrp)" data-lesson="Most customer service is information that arrived too late.">
+        <div class="body">
+          <span class="caps">Customer journey</span>
+          <div class="fig num">42%<small>fewer questions from applicants, comparing before and after</small></div>
+          <h3>Answer the question before it is asked</h3>
+          <p>Applicants kept emailing the same questions. I wrote and designed an email journey where each person got the right information for the stage they were in. People arrived at the next step better prepared, and we spent far less time answering email.</p>
+        </div>
+        <figure class="snap" style="--tape:var(--nrp-coral)">
+          <button class="zoom" type="button" aria-label="Enlarge: drawing of the home-visit email">
+            <svg viewBox="0 0 460 404" role="img" aria-label="Drawing of the email sent when a home visit is booked, in Danish: a greeting, a row of nine steps with step three highlighted, and a checklist of what to have ready" font-family="DM Sans, sans-serif">
+              <rect width="460" height="404" fill="#FFFDF8"/>
+              <text x="18" y="26" font-size="14" font-weight="700" fill="#2E2424">Dit hjemmebesøg er booket: Her er, hvad der sker nu</text>
+              <text x="18" y="44" font-size="11" fill="#6E5F5C">+ svar på de tre spørgsmål, vi oftest får på dette tidspunkt</text>
+              <g filter="url(#sk)" stroke="#2E2424" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+                <rect x="14" y="56" width="432" height="336" rx="6" fill="#fff"/>
+                <rect x="14" y="56" width="432" height="62" fill="#A4B6A6"/>
+                <path d="M46 214h368" stroke-width="1.4" stroke="#A4B6A6"/>
+                <g fill="#fff" stroke-width="1.5" stroke="#6E5F5C"><circle cx="46" cy="214" r="13"/><circle cx="92" cy="214" r="13"/><circle cx="184" cy="214" r="13"/><circle cx="230" cy="214" r="13"/><circle cx="276" cy="214" r="13"/><circle cx="322" cy="214" r="13"/><circle cx="368" cy="214" r="13"/><circle cx="414" cy="214" r="13"/></g>
+                <circle cx="138" cy="214" r="15" fill="#EB625F" stroke="#2E2424"/>
+                <rect x="30" y="262" width="400" height="118" rx="10" fill="#EEF2EE" stroke-width="1.4"/>
+                <g fill="#fff" stroke-width="1.4"><rect x="46" y="298" width="11" height="11"/><rect x="46" y="318" width="11" height="11"/><rect x="46" y="338" width="11" height="11"/><rect x="46" y="358" width="11" height="11"/></g>
+              </g>
+              <image href="img/nrp.png" x="186" y="60" width="88" height="54"/>
+              <text x="34" y="146" font-size="19" fill="#2E2424">Hej Anna,</text>
+              <g font-size="11" fill="#2E2424">
+                <text x="34" y="164" font-weight="700">Dit hjemmebesøg er nu booket!</text>
+                <text x="34" y="179">Besøget giver os mulighed for at lære jer og jeres hverdag bedre at kende,</text>
+                <text x="34" y="193">så vi kan finde det bedst mulige match til jer og en af vores redningshunde.</text>
+              </g>
+              <g font-size="11" font-weight="700" fill="#6E5F5C" text-anchor="middle">
+                <text x="46" y="218">01</text><text x="92" y="218">02</text><text x="184" y="218">04</text><text x="230" y="218">05</text><text x="276" y="218">06</text><text x="322" y="218">07</text><text x="368" y="218">08</text><text x="414" y="218">09</text>
+                <text x="138" y="218" fill="#fff">03</text>
+                <text x="138" y="246" fill="#2E2424">Hjemmebesøg</text>
+              </g>
+              <text x="46" y="285" font-size="15" font-weight="500" fill="#2E2424">Hvad skal I have klar?</text>
+              <g font-size="10.6" fill="#2E2424">
+                <text x="64" y="308">Sørg for, at alle i husstanden kan være med (hvis muligt)</text>
+                <text x="64" y="328">Tænk over jeres hverdag og hvordan en hund vil passe ind</text>
+                <text x="64" y="348">Tag et kig på jeres hjem og udeareal (fx hegn, døre og mulige flugtveje)</text>
+                <text x="64" y="368">Skriv gerne eventuelle spørgsmål ned, som I vil have svar på</text>
+              </g>
+              <path d="M246 247c-30-1-60-7-86-19M171 225l-12 2 5 11" fill="none" stroke="#7A3B4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="252" y="253" font-family="Caveat, cursive" font-size="20" fill="#7A3B4A">step 3 of 9</text>
+            </svg>
+          </button>
+          <figcaption>The home-visit email: what happens now, and what to have ready. Redrawn from memory.</figcaption>
+        </figure>
+      </article>
+
+      <article class="card note-shadow nrc" id="c-rules" data-l="o" style="--tape:var(--nrp)" data-lesson="Building the rules into each step was easier than checking for them afterwards.">
+        <span class="caps">Process · Compliance</span>
+        <h3>Set up by the rules from day one</h3>
+        <p>Moving dogs across borders is regulated. I registered the association, obtained the import and brokering permits from the Danish Veterinary and Food Administration, and designed the whole adoption process. I wrote it up in English and Italian for the shelters.</p>
+        <ol class="flow" aria-label="The adoption process in nine steps">
+          <li>Application</li><li>Interview</li><li>Home visit</li>
+          <li>Match with a dog</li><li>Adoption contract</li><li>Compulsory course</li>
+          <li>Vet protocol and travel</li><li>Arrival</li><li>Follow-up</li>
+        </ol>
+      </article>
+
+      <article class="card note-shadow nrc" id="c-talk" data-l="p o" style="--tape:var(--nrp-coral)" data-lesson="When something works once, ask whether it should be a step in the process.">
+        <span class="caps">Events · Partnerships</span>
+        <h3>A one-off talk became a compulsory course</h3>
+        <p>I invited a dog behaviour specialist to speak at one of our events, for about 300 guests. It worked, so I turned it into an online course that every applicant had to take before adopting, with 15 to 25 households each time. Families waited about three months for their dog, and the course gave that wait a purpose.</p>
+      </article>
+
+      <article class="card note-shadow nrc" id="c-bus" data-l="o c p" style="--tape:var(--nrp)" data-lesson="A new supplier isn't done when the contract is signed. The first trips show what still needs fixing.">
+        <span class="caps">Logistics · Procurement</span>
+        <div class="fig num"><span class="ab">about</span>20<small>dogs a month, moved by bus instead of plane</small></div>
+        <h3>From plane to bus</h3>
+        <p>Flying was expensive and hard on the dogs. I collected quotes, chose a transport company, negotiated the price, wrote the agreement and handled the border paperwork. On the first trips the dogs spent far too long on board, so the transport company and I fixed the route and the schedule.</p>
+      </article>
+
+      <article class="card note-shadow nrc" id="c-team" data-l="o" style="--tape:var(--nrp-coral)" data-lesson="I am used to deciding fast and alone. Leading taught me to slow down and bring people in.">
+        <span class="caps">Leadership</span>
+        <div class="fig num">5 + 15<small>5 on the team, plus about 15 volunteers</small></div>
+        <h3>From doing it all to leading a team</h3>
+        <p>I recruited the team, made the schedules, wrote the onboarding material and learned to hand work over. When our marketing specialist's content dropped in quality, I asked how she saw it herself. It came down to motivation, so we agreed on days for finding inspiration instead of producing, and a course in content creation. Her work improved.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec" id="how-i-work">
+    <h2>How I work</h2>
+    <div class="work-layout">
+      <figure class="photo work-portrait"><img src="img/cv-portrait.png" alt="Marie Holsting in a black blazer" width="800" height="800"></figure>
+      <div class="ways">
+      <div class="way note-shadow" style="--tape:var(--salmon)"><span class="n">01</span><h3>Behaviour over opinions</h3><p>In interviews, people are kind. Clicks, checkouts and payments are more honest, so I base the big decisions on what people actually do.</p></div>
+      <div class="way note-shadow" style="--tape:var(--sage)"><span class="n">02</span><h3>A risk analysis that ends in a plan B</h3><p>Writing a risk down is half the job. The other half is a backup you can pick up the phone and use.</p></div>
+      <div class="way note-shadow" style="--tape:var(--mustard)"><span class="n">03</span><h3>Honest advice brings people back</h3><p>When I sold make-up in my early twenties, different brands taught me opposite tricks. What brought customers back was honest advice, and I've treated customers and partners that way since.</p></div>
+      <div class="way note-shadow" style="--tape:var(--sand)"><span class="n">04</span><h3>Clear areas, faster decisions</h3><p>My co-founder and I started out doing everything together, and small decisions dragged on. Splitting the areas so each of us could decide on our own made us faster and ended most of the friction.</p></div>
+    </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Education</h2>
+    <div class="edu note-shadow">
+      <p><b>MSc in Technology Entrepreneurship</b> · Technical University of Denmark (DTU) · 2024 to 2026</p>
+      <p><b>Professional bachelor in Innovation and Entrepreneurship</b> · Cphbusiness · 2022 to 2024</p>
+      <p><b>AP degree in Entrepreneurship and Design</b> (two-year Academy Profession degree) · KEA · 2020 to 2022</p>
+    </div>
+  </section>
+
+  <p class="foot caps"><span>Marie Frøkjær Holsting · Case studies</span><span>Contact details are on my CV</span></p>
+  <p class="fine">A personal account of my own work. The logos belong to their organisations.</p>
+</main>
+
+<dialog class="lb" id="lb" aria-label="Larger view">
+  <button class="close" type="button" aria-label="Close">×</button>
+  <button class="gallery-control prev" type="button" aria-label="Previous image" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4l-6 6 6 6"/></svg></button>
+  <div class="frame" tabindex="0"></div><span class="gallery-counter" aria-live="polite" hidden></span>
+  <button class="gallery-control next" type="button" aria-label="Next image" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4l6 6-6 6"/></svg></button>
+</dialog>
+
+<script src="interactions.js" defer></script>
+</body>
+</html>
