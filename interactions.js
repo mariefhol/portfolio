@@ -13,12 +13,12 @@ const ns='http://www.w3.org/2000/svg',rig=document.createElementNS(ns,'svg');
 rig.setAttribute('viewBox','0 0 553 700');rig.classList.add('portrait-rig');rig.setAttribute('aria-hidden','true');
 const field='<svg xmlns="http://www.w3.org/2000/svg" width="553" height="700"><defs><radialGradient id="hand"><stop stop-color="rgb(255,128,128)"/><stop offset="1" stop-color="rgb(128,128,128)"/></radialGradient></defs><rect width="553" height="700" fill="rgb(128,128,128)"/><ellipse cx="42" cy="275" rx="100" ry="205" fill="url(#hand)"/></svg>';
 rig.innerHTML='<defs><filter id="portrait-wave" filterUnits="userSpaceOnUse" x="-30" y="-20" width="613" height="740" color-interpolation-filters="sRGB"><feImage x="0" y="0" width="553" height="700" href="data:image/svg+xml,'+encodeURIComponent(field)+'" result="hand-field"/><feDisplacementMap in="SourceGraphic" in2="hand-field" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs><image href="img/me-wave.png" width="553" height="700" filter="url(#portrait-wave)"/>';
-me.appendChild(rig);
 const displacement=$('feDisplacementMap',rig);
 let waving=false,frame=0;
 function wave(){
  if(waving||!canMove())return;
  waving=true;let start;
+ me.appendChild(rig);
  displacement.setAttribute('scale','0');me.classList.add('animating');
  function step(now){
   if(start===undefined)start=now;
@@ -27,13 +27,13 @@ function wave(){
   displacement.setAttribute('scale',String(amount));
   me.classList.toggle('greeting',t>.25&&t<2.1);
   if(t<2.5&&canMove())frame=requestAnimationFrame(step);
-  else {displacement.setAttribute('scale','0');me.classList.remove('animating','greeting');waving=false;}
+  else {displacement.setAttribute('scale','0');me.classList.remove('animating','greeting');rig.remove();waving=false;}
  }
  frame=requestAnimationFrame(step);
 }
 me.addEventListener('click',wave);
 if(canMove()&&'IntersectionObserver'in window){const observer=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){observer.disconnect();setTimeout(wave,700);}},{threshold:.7});observer.observe(me);}
-reduce.addEventListener('change',()=>{if(reduce.matches){cancelAnimationFrame(frame);displacement.setAttribute('scale','0');waving=false;me.classList.remove('animating','greeting');}});
+reduce.addEventListener('change',()=>{if(reduce.matches){cancelAnimationFrame(frame);displacement.setAttribute('scale','0');waving=false;me.classList.remove('animating','greeting');rig.remove();}});
 }
 /* Card reflections remain full keyboard-operable buttons, with immediate focus transfer. */
 /* Only the four opening figures count up, once, without changing their accessible values. */
